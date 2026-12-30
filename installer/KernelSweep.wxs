@@ -1,0 +1,61 @@
+<Wix xmlns="http://wixtoolset.org"
+     xmlns:ui="http://wixtoolset.org">
+
+  <?if $(var.Platform) = x64 ?>
+    <?define SysFolder = "System64Folder" ?>
+    <?define ExeFile = "KernelSweep64.exe" ?>
+    <?define CompGuid = "B1B2C3D4-1111-4000-8000-000000000064" ?>
+    <?define ProdName = "KernelSweep&#174; System Service (64-bit)" ?>
+  <?else ?>
+    <?define SysFolder = "SystemFolder" ?>
+    <?define ExeFile = "KernelSweep32.exe" ?>
+    <?define CompGuid = "B1B2C3D4-2222-4000-8000-000000000032" ?>
+    <?define ProdName = "KernelSweep&#174; System Service (32-bit)" ?>
+  <?endif ?>
+
+  <Package Name="$(var.ProdName)"
+           Language="1033"
+           Codepage="65001"
+           Version="1.0.0.0"
+           Manufacturer="KernelDrivers"
+           UpgradeCode="9F4E2B10-7C8A-4D3E-B1F2-8844AACC1100"
+           InstallerVersion="301"
+           Compressed="yes"
+           Scope="perMachine">
+
+    <SummaryInformation Description="Official Installer for KernelSweep System Service v1.0.0.0 ($(var.Platform))" />
+
+    <MajorUpgrade DowngradeErrorMessage="A newer version of KernelSweep System Service is already installed on this computer." />
+    <MediaTemplate EmbedCab="yes" />
+
+    <StandardDirectory Id="$(var.SysFolder)">
+      <Component Id="Comp_Service" Guid="$(var.CompGuid)">
+        <File Id="File_Exe"
+              Name="$(var.ExeFile)"
+              Source="$(var.ExeFile)"
+              KeyPath="yes" />
+
+        <ServiceInstall Id="SvcInstall"
+                        Name="KernelSweep"
+                        DisplayName="KernelSweep&#174; System Service"
+                        Description="Performs deep background scans every 15 minutes and safely removes system and user temporary files, File Explorer thumbnail and icon caches, Prefetch data, and completed Windows Update downloads."
+                        Type="ownProcess"
+                        Start="auto"
+                        ErrorControl="normal" />
+
+        <ServiceControl Id="SvcControl"
+                        Name="KernelSweep"
+                        Start="install"
+                        Stop="both"
+                        Remove="uninstall"
+                        Wait="yes" />
+      </Component>
+    </StandardDirectory>
+
+    <Feature Id="MainFeature" Title="KernelSweep System Service" Level="1">
+      <ComponentRef Id="Comp_Service" />
+    </Feature>
+
+    <ui:WixUI Id="WixUI_Minimal" />
+  </Package>
+</Wix>

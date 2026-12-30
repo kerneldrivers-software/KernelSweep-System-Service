@@ -1,0 +1,5 @@
+*.obj
+*.wixobj
+*.wixpdb
+*.cab
+*.log
